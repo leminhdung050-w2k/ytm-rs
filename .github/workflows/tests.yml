@@ -7,7 +7,7 @@ on:
   pull_request:
     paths-ignore: [README.md, docs/readme/**]
   push:
-    branches: [main]
+    branches: [main, try-harden-updates]
     paths-ignore: [README.md, docs/readme/**]
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ jobs:
     name: Area label coverage
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
@@ -41,13 +41,14 @@ jobs:
         os: [windows-latest, ubuntu-22.04, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
+          toolchain: stable
           components: clippy
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
 
       - name: Install libraries
         if: runner.os == 'Linux'
