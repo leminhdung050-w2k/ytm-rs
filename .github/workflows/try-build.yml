@@ -1,0 +1,33 @@
+name: Try build
+
+# Temporary: a Windows build to try the log and update changes with. Nothing is released.
+on:
+  push:
+    branches: [try-log-update]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: try-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # Quicker to build than a release, and it does the same.
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --locked
+      # The exe alone: without portable.txt beside it, it doesn't update itself.
+      - uses: actions/upload-artifact@v5
+        with:
+          name: aeri-try-windows-x64
+          path: target/release/ytm-rs.exe
+          if-no-files-found: error
+          retention-days: 7
